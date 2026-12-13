@@ -2,7 +2,7 @@ import allure
 import pytest
 
 from data import Messages
-from helpers import UserApi
+from methods.user_methods import UserMethods
 
 
 @allure.feature('Логин пользователя')
@@ -12,7 +12,7 @@ class TestLoginUser:
     def test_login_existing_user_success(self, registered_user):
         payload, _ = registered_user
 
-        response = UserApi.login({'email': payload['email'], 'password': payload['password']})
+        response = UserMethods.login({'email': payload['email'], 'password': payload['password']})
         body = response.json()
 
         assert response.status_code == 200
@@ -33,7 +33,7 @@ class TestLoginUser:
             'password': f'wrong_{payload["password"]}' if wrong_password else payload['password'],
         }
 
-        response = UserApi.login(credentials)
+        response = UserMethods.login(credentials)
 
         assert response.status_code == 401
         assert response.json() == {'success': False, 'message': Messages.INCORRECT_CREDENTIALS}

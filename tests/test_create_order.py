@@ -2,7 +2,7 @@ import allure
 import pytest
 
 from data import Messages, OrderData
-from helpers import OrderApi
+from methods.order_methods import OrderMethods
 
 
 @allure.feature('Создание заказа')
@@ -12,7 +12,7 @@ class TestCreateOrder:
     def test_create_order_with_auth_and_ingredients_success(self, registered_user, ingredient_ids):
         payload, token = registered_user
 
-        response = OrderApi.create(ingredient_ids[:2], token)
+        response = OrderMethods.create(ingredient_ids[:2], token)
         body = response.json()
 
         assert response.status_code == 200
@@ -23,7 +23,7 @@ class TestCreateOrder:
 
     @allure.title('Заказ без авторизации создаётся, но без владельца')
     def test_create_order_without_auth_success(self, ingredient_ids):
-        response = OrderApi.create(ingredient_ids[:2])
+        response = OrderMethods.create(ingredient_ids[:2])
         body = response.json()
 
         assert response.status_code == 200
@@ -36,7 +36,7 @@ class TestCreateOrder:
     def test_create_order_without_ingredients_error(self, registered_user, with_auth):
         _, token = registered_user
 
-        response = OrderApi.create([], token if with_auth else None)
+        response = OrderMethods.create([], token if with_auth else None)
 
         assert response.status_code == 400
         assert response.json() == {'success': False, 'message': Messages.NO_INGREDIENTS}
@@ -45,7 +45,7 @@ class TestCreateOrder:
     def test_create_order_with_nonexistent_ingredient_error(self, registered_user):
         _, token = registered_user
 
-        response = OrderApi.create([OrderData.NONEXISTENT_INGREDIENT], token)
+        response = OrderMethods.create([OrderData.NONEXISTENT_INGREDIENT], token)
 
         assert response.status_code == 400
         assert response.json() == {'success': False, 'message': Messages.INCORRECT_IDS}
@@ -54,7 +54,7 @@ class TestCreateOrder:
     def test_create_order_with_invalid_hash_error(self, registered_user):
         _, token = registered_user
 
-        response = OrderApi.create([OrderData.BROKEN_INGREDIENT], token)
+        response = OrderMethods.create([OrderData.BROKEN_INGREDIENT], token)
 
         assert response.status_code == 500
         assert Messages.INTERNAL_ERROR in response.text
